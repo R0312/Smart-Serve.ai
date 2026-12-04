@@ -1,0 +1,32 @@
+
+from fastapi import APIRouter, Depends
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.session import get_db
+
+
+router = APIRouter(
+    prefix="/health",
+    tags=["Health"]
+)
+
+
+@router.get("/")
+async def health():
+    return {
+        "status": "healthy",
+        "service": "SmartServe AI"
+    }
+
+
+@router.get("/database")
+async def database_health(
+    db: AsyncSession = Depends(get_db)
+):
+    await db.execute(text("SELECT 1"))
+
+    return {
+        "status": "healthy",
+        "database": "connected"
+    }

@@ -1,0 +1,16 @@
+fastapi>=0.115,<0.116
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+pytest
+pytest-asyncio
+aiosqlite
+greenlet
+email-validator
+pwdlib[argon2]
+PyJWT
