@@ -1,72 +1,66 @@
-# SmartServe AI
+# Smart-Serve.ai
 
-SmartServe AI is a restaurant point-of-sale and operations app built with FastAPI, PostgreSQL, SQLAlchemy, a browser-based POS, and optional Gemini-powered assistants. It supports restaurant setup, staff roles, menu and stock management, table service, orders, kitchen tickets, billing, and AI-assisted analysis.
+SmartServe AI is a restaurant POS and operations platform with menu, inventory, tables, reservations, orders, kitchen, billing, and staff management. Optional Gemini agents support waiter chat, upselling, kitchen triage, operational insights, and a manager-led profit plan built from restaurant data.
 
 ## Run with Docker
 
-Prerequisites: Docker Desktop with Compose enabled.
+Prerequisite: Docker Desktop with Compose enabled.
 
-From the project directory:
+From the project directory, run:
 
 ```powershell
 docker compose up --build
 ```
 
-The backend applies database migrations when it starts. Open:
+The backend applies database migrations at startup. Open:
 
 - POS: <http://localhost:8000/pos/>
-- API reference: <http://localhost:8000/docs>
-- Health: <http://localhost:8000/health/>
+- Interactive API docs: <http://localhost:8000/docs>
+- Health check: <http://localhost:8000/health/>
 
-To stop the app, press **Ctrl+C**. `docker compose down` stops and removes the containers while keeping the database volume. **Avoid `docker compose down -v` if you want to keep your restaurant data.**
+Stop the app with **Ctrl+C**. `docker compose down` stops the containers and keeps the database volume. Avoid `docker compose down -v` if you want to preserve restaurant data.
 
 ### Enable Gemini features
 
-Create a `.env` file beside `docker-compose.yml` and add your Google AI Studio key:
+Create `.env` beside `docker-compose.yml` and add your Google AI Studio key:
 
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key
 ```
 
-Restart or rebuild the backend after changing the key:
-
-```powershell
-docker compose up --build
-```
-
-Without the key, the POS and non-AI features still run; Gemini requests return a configuration error. Do not commit `.env` or share your API key.
+Then rebuild/restart with `docker compose up --build`. Without the key, non-AI POS features still run, but Gemini actions return a configuration error. Do not commit `.env` or share the key.
 
 ## First run
 
-1. Open the POS URL and select **Register Restaurant**.
-2. Create the owner account and restaurant. The first account receives the `OWNER` role.
-3. Sign in. The owner can add menu items, inventory, tables, and staff from the navigation tabs.
-4. Follow the [feature demo](docs/FEATURE_DEMO.md) to run a complete order through kitchen and payment, then try the AI tools.
+1. Open the POS URL and choose **Register Restaurant**.
+2. Create an owner account and restaurant. The first account receives the `OWNER` role.
+3. Sign in and add menu items, inventory, tables, and staff.
+4. Follow the [feature demo](docs/FEATURE_DEMO.md) to run an order through kitchen and payment, then try the AI tools.
 
-There is no preloaded demo restaurant; create one and add a few menu items to see the order and analytics flows.
+There is no preloaded demo restaurant. Create one and add menu items to try the order and analytics flows.
 
 ## Features
 
-- **Accounts and access:** owner registration, login, refresh/logout, restaurant memberships, and role-checked access (`OWNER`, `MANAGER`, `STAFF`, `KITCHEN`).
-- **Restaurant and staff administration:** restaurant records and staff membership management, including role changes and removal.
+- **Accounts and access:** registration, login, token refresh/logout, restaurant memberships, and role-checked access (`OWNER`, `MANAGER`, `STAFF`, `KITCHEN`).
+- **Restaurant and staff administration:** restaurant records, staff membership management, role changes, and removal.
 - **Menu:** categories, menu items, dietary flags, kitchen stations, modifier groups/options, and availability controls.
-- **Inventory:** stock quantities, costs, reorder thresholds, low-stock alerts, adjustments, order-linked deductions, and marking a menu item unavailable when linked stock is depleted.
-- **Tables and reservations:** floor plan and table statuses, reservation creation/updates, and seating.
-- **POS orders:** dine-in or takeaway orders, modifiers, editable draft tickets, confirmation, and kitchen order tickets (KOTs).
-- **Kitchen Display System:** ticket queue, station filters, preparation states, kitchen metrics, and live KDS updates over authenticated WebSockets.
-- **Billing:** bill quotes with discounts, taxes and service charges; payments including split payments; invoices; payment summaries; and owner/manager refunds.
-- **AI tools (Gemini):** waiter chat with optional draft-order creation, menu upsells, operational insights, kitchen triage, and the manager-led next-month profit plan.
-- **Daily digest script:** command-line report of billing summary and low-stock alerts (`automation/workflows/daily_digest.py`).
+- **Inventory:** stock quantities and costs, reorder thresholds, low-stock alerts, adjustments, order-linked deductions, and marking a menu item unavailable when linked stock is depleted.
+- **Tables and reservations:** floor plan, table statuses, reservation creation/updates, and seating.
+- **POS orders:** dine-in/takeaway, modifiers, editable draft orders, confirmation, and kitchen order tickets (KOTs).
+- **Kitchen Display System:** ticket queue, station filters, preparation statuses, kitchen metrics, and authenticated live updates over WebSockets.
+- **Billing:** quotes with discounts, taxes, and service charges; split payments; invoices; payment summaries; and owner/manager refunds.
+- **AI tools (Gemini):** waiter chat with optional draft-order creation, menu upsells, operational insights, kitchen triage, and a manager-led next-month profit plan.
+- **Daily digest:** command-line billing summary and low-stock report (`automation/workflows/daily_digest.py`).
 
-## Agent workflow
+## Profit plan agents
 
-In **AI Waiter & Insights**, select **Build profit plan**. The backend provides restaurant data to four specialist analyses (sales/menu, inventory, marketing, and kitchen), then asks a manager analysis to synthesize findings and actions that require owner approval. These are role-specific Gemini calls in one backend workflow, not separately deployed services. The plan does not apply operational changes.
+In **AI Waiter & Insights**, select **Build profit plan**. Four specialist analyses (sales/menu, inventory, marketing, and kitchen) receive restaurant data; a manager analysis synthesizes their findings into a plan and actions that require owner approval. These are role-specific Gemini calls in one backend workflow, not separately deployed services. The plan does not apply operational changes.
 
-The current data model has no recipe-level ingredient costing or recorded waste, and the plan's sales baseline uses all available POS history. Customer profiles and campaign response tracking are also absent. The workflow calls out these limitations rather than claiming verified margins, waste, or campaign performance.
+The current data model has no recipe-level ingredient costing or recorded waste, so true item margins and waste cannot be measured. The plan uses all available POS history rather than a date-range comparison, and customer profiles or campaign response data are unavailable. It reports these limitations instead of presenting hypotheses as measured results.
 
 ## API and architecture
 
-Restaurant-scoped API routes require a bearer access token and an `X-Restaurant-ID` header. The interactive API reference at `/docs` shows request and response schemas after startup.
+Restaurant-scoped routes require a bearer access token and an `X-Restaurant-ID` header. Use `/docs` to inspect request/response schemas after startup.
 
 | Area | Route prefix |
 | --- | --- |
@@ -82,7 +76,7 @@ Restaurant-scoped API routes require a bearer access token and an `X-Restaurant-
 | Billing | `/api/v1/billing` |
 | AI | `/api/v1/ai` |
 
-See [docs/API_GUIDE.md](docs/API_GUIDE.md) for endpoint details and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for implementation notes.
+See [the API guide](docs/API_GUIDE.md), [architecture overview](docs/ARCHITECTURE.md), and [feature demo](docs/FEATURE_DEMO.md).
 
 ## Project layout
 
